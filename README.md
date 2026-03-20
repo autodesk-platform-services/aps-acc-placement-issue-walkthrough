@@ -27,7 +27,7 @@ This repository demonstrates the usages of Forma Issues API of Placement (also c
 ## Prerequisites
 
 - [APS credentials](https://aps.autodesk.com/en/docs/oauth/v2/tutorials/create-app)
-- [Forma for Construction](https://fieldofviewblog.wordpress.com/2017/08/31/bim-360-acc-account-for-development/)
+- [Autodesk Forma](https://fieldofviewblog.wordpress.com/2017/08/31/bim-360-acc-account-for-development/)
 - Provisioned access to [Autodesk Forma](https://get-started.aps.autodesk.io/#provision-access-in-other-products)
 - [Node.js](https://nodejs.org) (Long Term Support version is recommended)
 - Command-line terminal such as [PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/overview)
@@ -91,6 +91,9 @@ Open the browser: [http://localhost:3000](http://localhost:3000).
 ## License
 
 This sample is licensed under the terms of the [MIT License](http://opensource.org/licenses/MIT). Please see the [LICENSE](LICENSE) file for full details.
+
+## Change Log
+- March 24, 2026: ACC to Forma Rebrand
 
 # Written by
 Neta Bavli in ACC Issue engineer team
