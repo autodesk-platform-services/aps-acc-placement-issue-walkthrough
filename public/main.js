@@ -1,9 +1,13 @@
-import { initViewer, loadModel, startPositionCapture } from './viewer.js';
+import { initViewer } from './viewer.js';
 import { initTree } from './sidebar.js';
 import {
-    initIssueDefs, populateModalSubTypes, validateModalForm, createIssue
+    populateModalSubTypes,
+    validateModalForm,
+    createIssue,
+    startPositionCapture,
+    reloadPinsForCurrentDocument,
 } from './issues.js';
-const { reloadPinsForCurrentDocument } = await import('./viewer.js');
+import { showOperationResult } from './notify.js';
 
 const login = document.getElementById('login');
 try {
@@ -11,25 +15,9 @@ try {
     if (resp.ok) {
         login.innerText = `Logout`;
         login.onclick = () => window.location.replace('/api/auth/logout');
-        const viewer = await initViewer(document.getElementById('forgeViewer'));
-        initTree('#projectTree', async (projectId, containerId) => {
-            try {
-                $('#dropdownIssueTypes').empty();
-                $('#dropdownIssueTypes').append($('<option>').val('').text('Loading issue types...'));
-
-                await initIssueDefs(projectId, containerId);
-
-                const optionsCount = $('#dropdownIssueTypes option').length;
-                if (optionsCount <= 1) {
-                    $('#dropdownIssueTypes').empty();
-                    $('#dropdownIssueTypes').append($('<option>').val('').text('No issue types available'));
-                }
-            } catch (error) {
-                console.error('Failed to load project data:', error);
-                $('#dropdownIssueTypes').empty();
-                $('#dropdownIssueTypes').append($('<option>').val('').text('Failed to load issue types'));
-            }
-        });
+        await initViewer(document.getElementById('forgeViewer'));
+        // Issue definitions load when a project node is expanded (see sidebar.js).
+        initTree('#projectTree');
     } else {
         login.innerText = 'Login';
         login.onclick = () => window.location.replace('/api/auth/login');
@@ -97,13 +85,25 @@ async function init() {
                 placements: placements
             };
 
-            await createIssue(payload);
+            const created = await createIssue(payload);
             await reloadPinsForCurrentDocument();
-            
+
+            const label = created?.title || window.pendingIssue?.title || 'Issue';
+            const displayId = created?.displayId ? ` (#${created.displayId})` : '';
+            showOperationResult({
+                success: true,
+                operation: 'create',
+                message: `"${label}"${displayId} was created with a placement pin.`,
+            });
+
             window.pendingIssue = null;
         } catch (error) {
             console.error('Issue creation failed:', error);
-            alert('Issue creation failed. Please try again.');
+            showOperationResult({
+                success: false,
+                operation: 'create',
+                message: error?.message || 'Issue creation failed. Please try again.',
+            });
         }
     });
 }

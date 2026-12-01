@@ -1,51 +1,253 @@
-body, html {
+:root {
+    --aps-blue: #0696d7;
+    --aps-blue-dark: #0578ab;
+    --aps-charcoal: #1e1e1e;
+    --aps-slate: #3c3c3c;
+    --aps-border: #e0e0e0;
+    --aps-surface: #f5f5f5;
+    --aps-surface-elevated: #ffffff;
+    --sidebar-width: 320px;
+    --header-height: 56px;
+    --toolbar-height: 48px;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --radius: 8px;
+    --font-sans: "Artifakt Element", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body,
+html {
     margin: 0;
     padding: 0;
-    height: 100vh;
-    font-family: ArtifaktElement;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--aps-charcoal);
+    background: var(--aps-surface);
 }
 
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
 
 #header {
-    height: 5em;
+    height: var(--header-height);
     width: 100%;
     display: flex;
-    flex-flow: row nowrap;
-    justify-content: space-between;
- }
- 
-
-#header > * {
-    height: 2em;
-    margin: 1em 1em;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 1.25rem;
+    background: var(--aps-charcoal);
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-md);
+    z-index: 100;
 }
 
-#login {
-    font-family: ArtifaktElement;
-    font-size: 1em;
+#header .logo {
+    height: 28px;
+    width: auto;
+    filter: brightness(0) invert(1);
 }
 
 #header .title {
-    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
     margin-right: auto;
+    line-height: 1.2;
 }
- 
-.withBoard{
-    border:1px solid silver;  
-    height: 100vh; 
-    border-radius:3px; 
-    margin: 2%
- }
-  
+
+#header .title h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+#header .title .subtitle {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+#login {
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#login:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.app-toolbar {
+    height: var(--toolbar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.25rem;
+    background: var(--aps-surface-elevated);
+    border-bottom: 1px solid var(--aps-border);
+    flex-shrink: 0;
+}
+
+.toolbar-hint {
+    font-size: 0.8125rem;
+    color: #6b6b6b;
+}
+
+.toolbar-hint kbd {
+    display: inline-block;
+    padding: 0.1em 0.45em;
+    font-size: 0.75rem;
+    background: var(--aps-surface);
+    border: 1px solid var(--aps-border);
+    border-radius: 4px;
+}
+
+#btnCreateIssue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    border: none;
+    background: var(--aps-blue);
+    color: #fff;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+#btnCreateIssue:hover {
+    background: var(--aps-blue-dark);
+    color: #fff;
+}
+
+#btnCreateIssue:active {
+    transform: scale(0.98);
+}
+
+.app-main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--aps-surface-elevated);
+    border-right: 1px solid var(--aps-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.sidebar-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--aps-border);
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b6b6b;
+}
+
+.sidebar-header p {
+    margin: 0.35rem 0 0;
+    font-size: 0.8125rem;
+    color: #888;
+    line-height: 1.4;
+}
+
+#projectTree {
+    flex: 1;
+    overflow: auto;
+    padding: 0.75rem 0.5rem 1rem;
+}
+
+.viewer-panel {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    background: #2a2a2a;
+}
+
+#forgeViewer {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+}
+
+#forgeViewer .adsk-viewing-viewer,
+#forgeViewer > div {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+}
+
+/* Inspire tree tweaks */
+.inspire-tree {
+    font-size: 0.875rem;
+}
+
+.inspire-tree .title-wrap {
+    padding: 0.2rem 0.35rem;
+    border-radius: 4px;
+}
+
+.inspire-tree .selected > .title-wrap {
+    background: rgba(6, 150, 215, 0.12);
+    color: var(--aps-blue-dark);
+}
+
+/* Tree icons */
+.icon-hub:before,
+.icon-project:before,
+.icon-my-folder:before,
+.icon-item:before,
+.icon-version:before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+}
 
 .icon-hub:before {
-    background-image: url(https://raw.githubusercontent.com/primer/octicons/main/icons/apps-16.svg); /* or https://raw.githubusercontent.com/primer/octicons/main/icons/stack-16.svg */
+    background-image: url(https://raw.githubusercontent.com/primer/octicons/main/icons/apps-16.svg);
     background-size: cover;
 }
 
 .icon-project:before {
-    
-    background-image: url(https://raw.githubusercontent.com/primer/octicons/main/icons/project-16.svg); /* or https://raw.githubusercontent.com/primer/octicons/main/icons/organization-16.svg */
+    background-image: url(https://raw.githubusercontent.com/primer/octicons/main/icons/project-16.svg);
     background-size: cover;
 }
 
@@ -62,10 +264,66 @@ body, html {
 .icon-version:before {
     background-image: url(https://raw.githubusercontent.com/primer/octicons/main/icons/clock-16.svg);
     background-size: cover;
-} 
+}
 
+/* Modal polish */
+#createIssueModal .modal-content {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+}
 
+#createIssueModal .modal-header {
+    border-bottom: 1px solid var(--aps-border);
+    padding: 1rem 1.25rem;
+}
 
-.adsk-viewing-viewer {
-    width: 30% !important;
-} 
+#createIssueModal .modal-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+#createIssueModal .modal-footer {
+    border-top: 1px solid var(--aps-border);
+    padding: 0.75rem 1.25rem;
+}
+
+#createIssueModal .form-label {
+    font-weight: 500;
+    font-size: 0.8125rem;
+    color: var(--aps-slate);
+}
+
+#createIssueModal .btn-primary {
+    background: var(--aps-blue);
+    border-color: var(--aps-blue);
+}
+
+#createIssueModal .btn-primary:hover {
+    background: var(--aps-blue-dark);
+    border-color: var(--aps-blue-dark);
+}
+
+#createIssueModal .btn-primary:disabled {
+    opacity: 0.5;
+}
+
+.operation-result-modal .modal-header {
+    border-bottom: none;
+}
+
+.operation-result-header--success {
+    background: #198754;
+    color: #fff;
+}
+
+.operation-result-header--failure {
+    background: #dc3545;
+    color: #fff;
+}
+
+.operation-result-modal .modal-body {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--aps-charcoal);
+}

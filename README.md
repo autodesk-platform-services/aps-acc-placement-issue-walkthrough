@@ -1,98 +1,136 @@
-# <span style="color:red">Draft Version</span>
+# Forma Placement Issues API Walkthrough (Node.js)
 
-# APS ACC Issue Placement API Walkthrough
- 
-[![NodeJs](https://img.shields.io/badge/nodejs-14.15.4-yellow.svg)](https://nodejs.org)
-[![NPM](https://img.shields.io/badge/npm-6.14.10-green.svg)](https://www.npmjs.com/)
-[![Visual Studio Code](https://img.shields.io/badge/visual%20code-1.78.2-orange.svg)](https://code.visualstudio.com)
+![platforms](https://img.shields.io/badge/platform-windows%20%7C%20osx%20%7C%20linux-lightgray.svg)
+[![Node.js](https://img.shields.io/badge/Node.js-LTS-blue.svg)](https://nodejs.org)
+[![license](https://img.shields.io/:license-mit-green.svg)](https://opensource.org/licenses/MIT)
+[![Forma Issues API](https://img.shields.io/badge/Forma%20Issues%20API-v1-yellowgreen)](https://aps.autodesk.com/en/docs/acc/v1/overview/field-guide/issues/)
 
-[![Authentication v2](https://img.shields.io/badge/Authentication-v2-green.svg)](https://aps.autodesk.com/en/docs/oauth/v2/overview/)
-[![Data Management API](https://img.shields.io/badge/Data%20Management-v1-green.svg)](https://aps.autodesk.com/en/docs/data/v2/overview/)
-[![ACC Admin API](https://img.shields.io/badge/BIM360%20Admin%20API-v1-green.svg)](https://aps.autodesk.com/en/docs/bim360/v1/reference/http/admin-v1-projects-projectId-users-GET/)
-[![Viewer 7](https://img.shields.io/badge/Viewer-v7-green.svg)](https://aps.autodesk.com/en/docs/viewer/v7/overview/)
-[![ACC Issue API](https://img.shields.io/badge/ACC%20Issues-v1-green.svg)](https://aps.autodesk.com/en/docs/acc/v1/reference/http/issues-users-me-GET/)
+Sample [Autodesk Platform Services](https://aps.autodesk.com) web app that walks through the [Forma Issues API](https://aps.autodesk.com/en/docs/acc/v1/overview/field-guide/issues/) **placement (pushpin)** workflow: browse ACC Docs in a folder tree, load models in the [APS Viewer](https://aps.autodesk.com/en/docs/viewer/v7/developers_guide/overview/), list file-linked issues, create issues with new pins, and update placement data by dragging pins.
 
-![Intermediate](https://img.shields.io/badge/Level-Intermediate-blue.svg)
+The server layer follows the open-source sample [aps-acc-issues-tutorial-nodejs-placement](https://github.com/autodesk-platform-services/aps-acc-issues-tutorial-nodejs-placement) (APS Node SDKs, OAuth, `services/aps.js`, beta `pins:batch-get` and `placements:upsert` routes). This repository focuses on a **tree + viewer** client (`public/`) rather than the tutorial’s CSV/table UI.
 
+![Application screenshot](thumbnail.png)
 
-## Description
-This repository demonstrates the usages of ACC Issues API of Placement (also called Pushpin Issue):  loading, creating, modifying (upsert) placement issue with PushpinExtension of APS Viewer.
+## Overview
 
-## Thumbnail
-(TBD)
+For an authenticated user in [Autodesk Forma](https://www.autodesk.com/products/autodesk-docs/overview), this sample lets you:
 
-## Demo
-(TBD) 
+| Capability | Summary |
+|------------|---------|
+| **Hub & project browse** | List Forma (`b.`) hubs, projects, folders, items, and versions via Data Management |
+| **Viewer load** | Open a translated model in the Viewer (Document Browser, regional derivatives) |
+| **Load placement issues** | Filter issues by document `lineageUrn`, batch-get pin geometry, render pushpins (2D and 3D) |
+| **Create placement issue** | Enter title/type/subtype, place a pin, `POST` create issue with `placements` |
+| **Update placement** | Drag a pushpin; client calls `placements:upsert` for the issue |
+
+Pin coordinate transforms for sheets and 3D models run in the browser ([`public/issues.js`](public/issues.js)); the Node server proxies authenticated Issues and Data Management calls through [`services/aps.js`](services/aps.js).
+
+If you want CSV export/import and tabbed issue grids, use the [placement tutorial repository](https://github.com/autodesk-platform-services/aps-acc-issues-tutorial-nodejs-placement) directly. Use this walkthrough to study Viewer-centric placement flows and DM folder navigation.
 
 ## Prerequisites
 
-- [APS credentials](https://aps.autodesk.com/en/docs/oauth/v2/tutorials/create-app)
-- [Autodesk Construction Cloud](https://fieldofviewblog.wordpress.com/2017/08/31/bim-360-acc-account-for-development/)
-- Provisioned access to [Autodesk Construction Cloud](https://get-started.aps.autodesk.io/#provision-access-in-other-products)
-- [Node.js](https://nodejs.org) (Long Term Support version is recommended)
-- Command-line terminal such as [PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/overview)
-or [bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) (should already be available on your system)
-- Prepare a [Project of Autodesk Construction Cloud with Issue Module Activated](https://help.autodesk.com/view/BUILD/ENU/?guid=Issues_About). Create some demo placement issues manually.
-> We recommend using [Visual Studio Code](https://code.visualstudio.com) which, among other benefits,
-> provides an [integrated terminal](https://code.visualstudio.com/docs/terminal/basics) as well.
- 
-## Running locally
-In [.env](./env) file, input the information below 
-```text 
-    APS_CLIENT_ID = "your id here",
-    APS_CLIENT_SECRET =  "your secret here",
-    APS_CALLBACK_URL = "http://localhost:3000/api/auth/callback",
-    SERVER_SESSION_SECRET = "your server session secrete"
-```
+- [APS application credentials](https://aps.autodesk.com/en/docs/oauth/v2/tutorials/create-app) (client ID and secret)
+- An Autodesk Forma hub and [provisioned hub access](https://get-started.aps.autodesk.com/#provision-access-in-other-products)
+- A [Forma project with Issues enabled](https://help.autodesk.com/view/BUILD/ENU/?guid=Issues_About), with some test issues linked to files (and a few you can create in the UI for comparison)
+- [Node.js](https://nodejs.org) (LTS recommended) and a terminal ([PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/overview) or [bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)))
 
- Via command line, navigate to the folder where this repository was cloned and use the following:
+> [Visual Studio Code](https://code.visualstudio.com) or [Cursor](https://cursor.com) is a convenient choice: integrated terminal, and **F5** debugging via [.vscode/launch.json](.vscode/launch.json).
 
-    npm install 
-    node start.js
+## Setup and run
 
-Open the browser: [http://localhost:3000](http://localhost:3000). 
- 
+1. Clone the repository and install dependencies:
+   ```bash
+   git clone <your-fork-or-clone-url>
+   cd aps-acc-placement-issue-walkthrough
+   npm install
+   ```
+2. Create a `.env` file in the project root (see [.env.example](.env.example)):
+   ```bash
+   APS_CLIENT_ID="<client-id>"
+   APS_CLIENT_SECRET="<client-secret>"
+   APS_CALLBACK_URL="http://localhost:8080/api/auth/callback"
+   SERVER_SESSION_SECRET="<secret-phrase>"
+   PORT=8080
+   ```
+   - `APS_CALLBACK_URL` is where users return after Autodesk sign-in.
+   - `SERVER_SESSION_SECRET` encrypts session cookies (use a long random string).
 
-## Usage
+   Register the same callback URL in the [APS app console](https://aps.autodesk.com/myapps). For a custom host, use `http://<your-domain>/api/auth/callback` or `https://<your-domain>/api/auth/callback`.
 
-### Load Placement Issue
-1. Select one project in the left panel tree.
-2. Navigate to a file in the project folder tree, click the file node to load the model in viewer. 
-3. All palcements issues with this default viewerable (document) will be loaded. The pushpin will be placed at their position. 
-4. Switch to other viewerable (document) by DocumentBrowser, the placements with this document will be loaded. 
-5. Go to ACC >> Docs >> Issues, to compare if the issues are correctly loaded as UI does.
+3. Start the server:
+   ```bash
+   npm start
+   ```
+4. Open [http://localhost:8080](http://localhost:8080) and sign in.
 
+**Debug:** `npm run debug` or the **Debug server** launch config (port `8080`).
 
-### Create Placement Issue
-1. Select one project in the left panel tree.
-2. Navigate to a file in the project folder tree, click the file node to load the model in viewer. 
-3. Click the **Create Issue** form button to open the create issue form. Input title and issue type. 
-4. Place the pushpin in the viewer to create the issue with placement. 
-5. Go to ACC >> Docs >> Issues to check if the new issue is created.
+## Features
 
+### Load placement issues on a document
 
-### Modify Placement Issue
-1. Select one project in the left panel tree.
-2. Navigate to a file in the project folder tree, click the file node to load the model in viewer. 
-3. After the placement issues are loaded, drag any of them, their placement data will be updated accordingly. 
-4. Go to ACC >> Docs >> Issues to check if the new issue is updated. 
-5. Load the document again in this sample to verify they are updated.
+1. Sign in with a user who can access the target Forma project.
+2. In the left tree, expand a **Forma hub** (`b.`), then expand a **project** (issue definitions load for that project).
+3. Drill into **folders** → **items** → click a **version** to load the model in the Viewer.
+4. The app loads issues filtered by the document `lineageUrn`, calls **`pins:batch-get`**, and displays pushpins. Use the Viewer **Document Browser** to switch viewables; reload the tree version node to refresh pins for another document if needed.
+5. Compare with **Forma → Docs → Issues** in the product UI.
 
-## Documentation
+### Create a placement issue
 
-- [Autodesk Construction Cloud APIs](TBD)
-- [App Provisioning](TBD)
-- [Data Management API](TBD)
-- [Viewer](TBD)
-- [Retrieve Placement Issues](TBD)
-- [Create Issues](TBD)
- 
+1. Expand a project and load a model as above.
+2. Click **Create Issue**, enter **title**, **issue type**, and **issue subtype**, then **Continue to place pin**.
+3. Click a location on the model (crosshair cursor). The client sends issue `placements` with `POST /api/createIssue/:containerId`.
+4. Pins refresh in the Viewer; confirm the new issue in Forma Issues.
+
+### Modify placement (upsert)
+
+1. Load a document that already shows placement pushpins.
+2. Click a pushpin to enable dragging, then move it.
+3. The client calls `POST /api/:containerId/:issueId/placements:upsert` with updated `placements`.
+4. Reload the version or compare in Forma Issues to verify the update.
+
+**Notes**
+
+- Only **Forma (`b.`)** hubs appear in the tree (personal and other hub types are filtered out).
+- Pin metadata lives on **placements** and **pins**; legacy **linkedDocuments** is not used. See  [Issue Pushpins API Migration Guide](https://aps.autodesk.com/en/docs/acc/v1/overview/migration-guides/pushpins-migration-guide/)
+- **GET issues** returns placements but not full pin coordinates for the Viewer; this app uses **`pins:batch-get`** after listing issues by `lineageUrn`.
+
+## Project layout
+
+| Path | Role |
+|------|------|
+| [`server.js`](server.js) | Express app, static `public/`, routes |
+| [`config.js`](config.js) | Environment, scopes, beta REST endpoints |
+| [`services/aps.js`](services/aps.js) | APS SDK + placement beta HTTP helpers |
+| [`routes/endpoints/`](routes/endpoints/) | OAuth, hubs/contents, issues/placements API |
+| [`public/viewer.js`](public/viewer.js) | Viewer init, document load (tutorial pattern) |
+| [`public/issues.js`](public/issues.js) | Pushpins, placement math, create/upsert client |
+| [`public/sidebar.js`](public/sidebar.js) | Inspire Tree — hubs, projects, DM folders |
+
+## Limitations
+
+- **File** pushpins only (not Forma Build **sheet** placements).
+- Issue definition cache is per server session when you expand a project; restart the server to clear it.
+- Large projects with many placement issues may require pagination tuning on `GET issues` / `pins:batch-get`.
+
+## References
+
+- [Create Issues With File Pushpins (Beta)](https://aps.autodesk.com/en/docs/acc/v1/tutorials/issues/create-issue-pushpin/)
+- [Issue Pushpins API Migration Guide](https://aps.autodesk.com/en/docs/acc/v1/overview/migration-guides/pushpins-migration-guide/)
+- [APS ACC Issues placement tutorial (Node.js)](https://github.com/autodesk-platform-services/aps-acc-issues-tutorial-nodejs-placement)
+
 
 ## License
 
-This sample is licensed under the terms of the [MIT License](http://opensource.org/licenses/MIT). Please see the [LICENSE](LICENSE) file for full details.
+This sample is licensed under the [MIT License](LICENSE). See [LICENSE](LICENSE) for the full text.
 
-# Written by
-Neta Bavli in ACC Issue engineer team
+## Changelog
 
-Polished by Caroline Gitonga and Xiaodong Liang in Developer Advocate team
+| Date | Notes |
+|------|--------|
+| — | Original ACC placement walkthrough (Viewer + folder tree) |
+| 2026-12-01 | APS Node SDKs, tutorial-aligned Viewer client, README refresh |
+
+## Credits
+
+Originally developed by the ACC Issues engineering team (Neta Bavli). Updated by Developer Advocacy (Caroline Gitonga, Xiaodong Liang) and community contributions.

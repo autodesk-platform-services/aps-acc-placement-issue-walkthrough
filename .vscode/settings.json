@@ -1,0 +1,8 @@
+{
+  "debug.javascript.terminalOptions": {
+    "cwd": "${workspaceFolder}"
+  },
+  "debug.javascript.unmapMissingSources": true,
+  "debug.javascript.autoAttachFilter": "disabled",
+  "debug.openDebug": "openOnSessionStart"
+}

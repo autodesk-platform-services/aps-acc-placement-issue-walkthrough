@@ -1,5 +1,5 @@
-import { loadModel, setContainerId } from './viewer.js';
-import { initIssueDefs } from './issues.js';
+import { getViewer, loadModel } from './viewer.js';
+import { initIssueDefs, setContainerId } from './issues.js';
 
 async function getJSON(url) {
     const resp = await fetch(url);
@@ -44,7 +44,7 @@ async function getVersions(hubId, projectId, itemId) {
     });
 }
 
-export function initTree(selector, onSelectionChanged) {
+export function initTree(selector, onSelectionChanged = () => {}) {
     // See http://inspire-tree.com
     const tree = new InspireTree({
         data: async function (node) {
@@ -67,8 +67,8 @@ export function initTree(selector, onSelectionChanged) {
             }
         },
         selection: {
-            allow: true
-        }
+            allow: () => true,
+        },
     });
 
     tree.on('node.expanded', function(event, node) {
@@ -104,12 +104,10 @@ export function initTree(selector, onSelectionChanged) {
             const tokens = node.id.split('|');
 
             if (tokens[0] === 'version') {
-                try {
-                    loadModel(tokens[1], null);
-                } catch (error) {
+                loadModel(getViewer(), tokens[1], null).catch((error) => {
                     console.error('Failed to load model:', error);
-                    alert('Could not load this file in the 3D viewer. It may not be a supported 3D model or may need processing.');
-                }
+                    alert('Could not load this file in the viewer. It may need translation or may not be viewable.');
+                });
             }
         }
     });

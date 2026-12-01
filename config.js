@@ -1,53 +1,63 @@
-let { APS_CLIENT_ID, APS_CLIENT_SECRET, APS_CALLBACK_URL, SERVER_SESSION_SECRET, PORT } = process.env;
+const { Scopes } = require('@aps_sdk/authentication');
+require('dotenv').config();
+
+const {
+    APS_CLIENT_ID,
+    APS_CLIENT_SECRET,
+    APS_CALLBACK_URL,
+    SERVER_SESSION_SECRET,
+    PORT: ENV_PORT,
+} = process.env;
+
 if (!APS_CLIENT_ID || !APS_CLIENT_SECRET || !APS_CALLBACK_URL || !SERVER_SESSION_SECRET) {
-    console.warn('Missing some of the environment variables.');
+    console.warn('Missing required environment variables. See .env.example.');
     process.exit(1);
 }
-const INTERNAL_TOKEN_SCOPES = ['data:read','data:write','account:read'];
-const PUBLIC_TOKEN_SCOPES = ['viewables:read'];
-PORT = PORT || 3000;
 
-const APS_BASE_URL = 'https://developer.api.autodesk.com';
-var credentials = {
-    token_3legged:''
+/** Scopes for the 3-legged token (data + account + viewer). */
+const INTERNAL_TOKEN_SCOPES = [
+    Scopes.DataRead,
+    Scopes.DataWrite,
+    Scopes.AccountRead,
+    Scopes.ViewablesRead,
+];
+
+function portFromCallbackUrl(callbackUrl) {
+    try {
+        const { port, protocol } = new URL(callbackUrl);
+        if (port) {
+            return Number(port);
+        }
+        return protocol === 'https:' ? 443 : 80;
+    } catch {
+        return 8080;
+    }
 }
 
-const endpoints = {
-    
-    accIssues:{
-        get_user_profile:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/users/me`,
-        get_issues:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues`,
-        get_one_issue:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}`,
-        patch_one_issue:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}`,
-        get_issue_comments:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}/comments`,
-        create_issue_comment:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}/comments`,
-        get_root_categories:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issue-root-cause-categories`,
-        get_issue_types:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issue-types`,
-        get_issue_attributes_defs:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issue-attribute-definitions`,
-        get_issue_attachments:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}/attachments`,
-        create_issue_attachments:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}/attachments`,
-        update_issue_attachment_with_server:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}/attachments/{2}`,
-        pins_batch_get:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/pins:batch-get`,
-        placements_upsert:`${APS_BASE_URL}/construction/issues/v1/projects/{0}/issues/{1}/placements:upsert`
-     },
-    dataManagement:{ 
-        s3_signed_download:`${APS_BASE_URL}/oss/v2/buckets/{0}/objects/{1}/signeds3download`,
-        s3_signed_upload:`${APS_BASE_URL}/oss/v2/buckets/{0}/objects/{1}/signeds3upload`
-    }, 
-    admin:{
-        get_project_users:`${APS_BASE_URL}/construction/admin/v1/projects/{0}/users`
-    },
-    relationship:{
-         search:`${APS_BASE_URL}/bim360/relationship/v2/containers/{0}/relationships:search`,
-    },
-  
-    httpHeaders: function (access_token) {
-        return {
-          Authorization: 'Bearer ' + access_token
-        }
-    } 
-  }
-  
+const PORT = ENV_PORT ? Number(ENV_PORT) : portFromCallbackUrl(APS_CALLBACK_URL);
+
+try {
+    const callbackPort = portFromCallbackUrl(APS_CALLBACK_URL);
+    if (callbackPort !== PORT) {
+        console.warn(
+            `PORT (${PORT}) does not match APS_CALLBACK_URL (${APS_CALLBACK_URL}, port ${callbackPort}). ` +
+                'OAuth redirect may fail — set PORT to the same port as the callback URL.'
+        );
+    }
+} catch {
+    // ignore
+}
+
+const APS_BASE_URL = 'https://developer.api.autodesk.com';
+
+/** Construction Issues REST endpoints not wrapped by the Issues SDK yet. */
+const betaEndpoints = {
+    issuesPage: (projectId) => `${APS_BASE_URL}/construction/issues/v1/projects/${projectId}/issues`,
+    pinsBatchGet: (projectId) =>
+        `${APS_BASE_URL}/construction/issues/v1/projects/${projectId}/pins:batch-get`,
+    placementsUpsert: (projectId, issueId) =>
+        `${APS_BASE_URL}/construction/issues/v1/projects/${projectId}/issues/${issueId}/placements:upsert`,
+};
 
 module.exports = {
     APS_CLIENT_ID,
@@ -55,8 +65,7 @@ module.exports = {
     APS_CALLBACK_URL,
     SERVER_SESSION_SECRET,
     INTERNAL_TOKEN_SCOPES,
-    PUBLIC_TOKEN_SCOPES,
     PORT,
-    endpoints,
-    credentials 
+    APS_BASE_URL,
+    betaEndpoints,
 };
