@@ -12,6 +12,7 @@ The server layer follows the open-source sample [aps-acc-issues-tutorial-nodejs-
 ![Application screenshot](thumbnail.png)
 
 ## Overview
+This repository demonstrates usage of the Forma Issues API for placement (also called pushpin) issues: loading, creating, and modifying placement data with the PushpinExtension of the APS Viewer.
 
 For an authenticated user in [Autodesk Forma](https://www.autodesk.com/products/autodesk-docs/overview), this sample lets you:
 
@@ -67,6 +68,12 @@ If you want CSV export/import and tabbed issue grids, use the [placement tutoria
 
 ## Features
 
+### Create a placement issue
+1. Select a project in the left panel tree.
+2. Navigate to a file in the project folder tree and click the file node to load the model in the Viewer.
+3. Click **Create Issue**, enter a title and issue type, and place the pushpin in the Viewer.
+4. Open Autodesk Forma → Docs → Issues to verify that the new issue was created.
+
 ### Load placement issues on a document
 
 1. Sign in with a user who can access the target Forma project.
@@ -74,6 +81,11 @@ If you want CSV export/import and tabbed issue grids, use the [placement tutoria
 3. Drill into **folders** → **items** → click a **version** to load the model in the Viewer.
 4. The app loads issues filtered by the document `lineageUrn`, calls **`pins:batch-get`**, and displays pushpins. Use the Viewer **Document Browser** to switch viewables; reload the tree version node to refresh pins for another document if needed.
 5. Compare with **Forma → Docs → Issues** in the product UI.
+
+### Modify a placement issue
+1. After placement issues are loaded, drag a pushpin to update its placement data.
+2. Open Autodesk Forma → Docs → Issues to verify that the issue was updated.
+3. Reload the document in this sample to verify the placement update.
 
 ### Create a placement issue
 
@@ -125,6 +137,7 @@ If you want CSV export/import and tabbed issue grids, use the [placement tutoria
 This sample is licensed under the [MIT License](LICENSE). See [LICENSE](LICENSE) for the full text.
 
 ## Changelog
+- March 24, 2026: ACC to Forma rebrand
 
 | Date | Notes |
 |------|--------|
